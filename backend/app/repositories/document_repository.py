@@ -1,4 +1,3 @@
-
 from bson import ObjectId
 from datetime import datetime, timezone
 
@@ -9,78 +8,90 @@ class DocumentRepository:
 
     collection = database.documents
 
-    @classmethod
-    async def create(cls, document_data):
+    async def create(self, document: dict):
 
-        result = await cls.collection.insert_one(
-            document_data
-        )
+        result = await self.collection.insert_one(document)
 
-        return str(result.inserted_id)
+        document["_id"] = result.inserted_id
 
-    @classmethod
+        return document
+
     async def get_by_id(
-        cls,
-        document_id,
-        organization_id,
-        workspace_id
+        self,
+        document_id: str,
+        organization_id: str,
+        workspace_id: str
     ):
 
-        if not ObjectId.is_valid(document_id):
+        if not all(
+            ObjectId.is_valid(value)
+            for value in (
+                document_id,
+                organization_id,
+                workspace_id
+            )
+        ):
             return None
 
-        return await cls.collection.find_one({
+        return await self.collection.find_one({
             "_id": ObjectId(document_id),
-            "organization_id": organization_id,
-            "workspace_id": workspace_id
+            "organization_id": ObjectId(organization_id),
+            "workspace_id": ObjectId(workspace_id)
         })
 
-    @classmethod
-    async def update_status(
-        cls,
-        document_id,
-        status,
-        total_pages=0,
-        total_chunks=0,
-        error_message=None
+    async def list_for_workspace(
+        self,
+        organization_id: str,
+        workspace_id: str,
+        page: int = 1,
+        limit: int = 20
     ):
 
-        await cls.collection.update_one(
-            {"_id": ObjectId(document_id)},
+        query = {
+            "organization_id": ObjectId(organization_id),
+            "workspace_id": ObjectId(workspace_id)
+        }
+
+        total = await self.collection.count_documents(query)
+
+        cursor = (
+            self.collection.find(query)
+            .sort("created_at", -1)
+            .skip((page - 1) * limit)
+            .limit(limit)
+        )
+
+        items = await cursor.to_list(length=limit)
+
+        return {
+            "items": items,
+            "total": total,
+            "page": page,
+            "limit": limit
+        }
+
+    async def update_status(
+        self,
+        document_id: str,
+        organization_id: str,
+        workspace_id: str,
+        status: str,
+        error: str | None = None
+    ):
+
+        result = await self.collection.update_one(
+            {
+                "_id": ObjectId(document_id),
+                "organization_id": ObjectId(organization_id),
+                "workspace_id": ObjectId(workspace_id)
+            },
             {
                 "$set": {
                     "status": status,
-                    "total_pages": total_pages,
-                    "total_chunks": total_chunks,
-                    "error_message": error_message,
+                    "processing_error": error,
                     "updated_at": datetime.now(timezone.utc)
                 }
             }
         )
 
-    @classmethod
-    async def list_documents(
-        cls,
-        organization_id,
-        workspace_id
-    ):
-
-        cursor = cls.collection.find({
-            "organization_id": organization_id,
-            "workspace_id": workspace_id
-        }).sort("created_at", -1)
-
-        return await cursor.to_list(length=100)
-
-    @classmethod
-    async def save_chunks(cls, chunk_records):
-
-        if not chunk_records:
-            return 0
-
-        result = await database.document_chunks.insert_many(
-            chunk_records,
-            ordered=True
-        )
-
-        return len(result.inserted_ids)
+        return result.matched_count > 0
