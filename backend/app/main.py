@@ -1,0 +1,60 @@
+
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.db.mongodb import (
+    connect_to_mongodb,
+    close_mongodb_connection
+)
+
+from app.db.indexes import create_indexes
+
+from app.api.v1.documents import router as documents_router
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    await connect_to_mongodb()
+    await create_indexes()
+
+    yield
+
+    await close_mongodb_connection()
+
+
+app = FastAPI(
+    title="Enterprise RAG Knowledge Assistant",
+    version="1.0.0",
+    lifespan=lifespan
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
+
+app.include_router(
+    documents_router,
+    prefix="/api/v1"
+)
+
+
+@app.get("/")
+async def root():
+
+    return {
+        "message": "Enterprise RAG Knowledge Assistant",
+        "status": "running"
+    }
+
+
+@app.get("/health")
+async def health():
+
+    return {"status": "healthy"}
