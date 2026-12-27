@@ -47,10 +47,24 @@ class Settings(BaseSettings):
 
     FRONTEND_URL: str = "http://localhost:3000"
 
+    GOOGLE_API_KEY: str
+    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
+    GEMINI_EMBEDDING_DIMENSIONS: int = 3072
+    GEMINI_CHAT_MODEL: str = "gemini-3.8-flash"
+    GEMINI_CHAT_FALLBACK_MODEL: str = "gemini-3.5-flash-lite"
+
+    CHROMA_PERSIST_DIRECTORY: str = "./storage/chroma"
+    CHROMA_COLLECTION_NAME: str = "enterprise_rag_chunks"
+
+    CHUNK_SIZE: int = 1200
+    CHUNK_OVERLAP: int = 150
+    EMBEDDING_BATCH_SIZE: int = 20
+    INGESTION_MAX_RETRIES: int = 3
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore"
-    )
+    ) 
+   
 
-
-settings = Settings()
+settings = Settings()  # type: ignore[call-arg]

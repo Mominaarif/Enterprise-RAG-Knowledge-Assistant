@@ -155,10 +155,15 @@ async def get_workspace_context(
         )
 
     return {
+        # "workspace": workspace,
+        # "organization_id": workspace["organization_id"],
+        # "user": current_user,
+        # "membership": membership
         "workspace": workspace,
-        "organization_id": workspace["organization_id"],
+        "workspace_id": str(workspace["_id"]),
+        "organization_id": str(workspace["organization_id"]),
         "user": current_user,
-        "membership": membership
+        "membership": membership,
     }
 
 

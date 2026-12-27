@@ -361,6 +361,34 @@ async def create_indexes():
         name="workspace_document_chunks"
     )
 
+    await database.document_chunks.create_index(
+        [("chunk_id", 1)],
+        unique=True,
+        name="unique_chunk_id"
+    )
+
+#     await database.document_chunks.create_index(
+#     [("chunk_id", 1)],
+#     unique=True
+# )
+
+    await database.document_chunks.create_index(
+        [
+            ("organization_id", 1),
+            ("workspace_id", 1),
+            ("document_id", 1),
+            ("chunk_index", 1)
+        ]
+    )
+
+    await database.documents.create_index(
+        [
+            ("organization_id", 1),
+            ("workspace_id", 1),
+            ("ingestion_status", 1)
+        ]
+    )
+
 
     # --------------------------------------
     # CONVERSATIONS

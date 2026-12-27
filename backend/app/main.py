@@ -77,7 +77,7 @@ from app.db.indexes import initialize_database
 from app.api.v1.auth import router as auth_router
 from app.api.v1.workspaces import router as workspace_router
 from app.api.v1.documents import router as document_router
-
+from app.api.v1.chat import router as chat_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -107,6 +107,10 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+app.include_router(
+    chat_router,
+    prefix="/api/v1"
+)
 
 app.include_router(
     auth_router,

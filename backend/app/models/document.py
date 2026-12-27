@@ -95,5 +95,11 @@ def create_document_record(
         "status": "uploaded",
         "processing_error": None,
         "created_at": now,
-        "updated_at": now
+        "updated_at": now,
+
+        "ingestion_status": "uploaded",
+        "ingestion_attempts": 0,
+        "ingestion_error": None,
+        "page_count": 0,
+        "chunk_count": 0,
     }
