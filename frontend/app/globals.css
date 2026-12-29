@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+:root {
+  --font-family: Space Grotesk, Arial, Helvetica, sans-serif;
+}
+
+* {
+  font-family: var(--font-family);
+}
